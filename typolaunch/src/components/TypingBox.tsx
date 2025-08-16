@@ -2,6 +2,10 @@ import React, { useState, useEffect, useRef } from 'react';
 import Stats from './Stats';
 import Results from './Results';
 
+interface TypingBoxProps {
+  onKeyPress: (key: string) => void;
+}
+
 const prompts = [
   "The quick brown fox jumps over the lazy dog.",
   "Programming is the art of telling a computer what to do.",
@@ -10,7 +14,7 @@ const prompts = [
   "The journey of a thousand miles begins with a single step."
 ];
 
-const TypingBox = () => {
+const TypingBox: React.FC<TypingBoxProps> = ({ onKeyPress }) => {
   const [prompt, setPrompt] = useState('');
   const [inputValue, setInputValue] = useState('');
   const [timer, setTimer] = useState(0);
@@ -59,6 +63,10 @@ const TypingBox = () => {
 
     calculateWpm();
     calculateAccuracy();
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    onKeyPress(e.key);
   };
 
   const calculateWpm = () => {
@@ -125,33 +133,32 @@ const TypingBox = () => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-900 text-white">
-      <div className="w-full max-w-3xl p-8">
-        <h1 className="text-4xl font-bold text-center mb-8">TypoLaunch</h1>
-        <div className="relative">
-          <div className="text-2xl font-mono mb-4 p-4 bg-gray-800 rounded-md">
-            {renderPrompt()}
-          </div>
-          <input
-            ref={inputRef}
-            type="text"
-            value={inputValue}
-            onChange={handleInputChange}
-            className="absolute top-0 left-0 w-full h-full opacity-0"
-            autoFocus
-            disabled={showResults}
-          />
+    <div className="w-full max-w-3xl p-8">
+      <h1 className="text-4xl font-bold text-center mb-8">TypoLaunch</h1>
+      <div className="relative">
+        <div className="text-2xl font-mono mb-4 p-4 bg-gray-800 rounded-md">
+          {renderPrompt()}
         </div>
-        <Stats wpm={wpm} accuracy={accuracy} timer={timer} />
-        {showResults && (
-          <Results
-            wpm={results.wpm}
-            accuracy={results.accuracy}
-            time={results.time}
-            onRestart={resetTest}
-          />
-        )}
+        <input
+          ref={inputRef}
+          type="text"
+          value={inputValue}
+          onChange={handleInputChange}
+          onKeyDown={handleKeyDown}
+          className="absolute top-0 left-0 w-full h-full opacity-0"
+          autoFocus
+          disabled={showResults}
+        />
       </div>
+      <Stats wpm={wpm} accuracy={accuracy} timer={timer} />
+      {showResults && (
+        <Results
+          wpm={results.wpm}
+          accuracy={results.accuracy}
+          time={results.time}
+          onRestart={resetTest}
+        />
+      )}
     </div>
   );
 };
